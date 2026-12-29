@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LithoOpt</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="safelight">
+    <h1>LithoOpt</h1>
+    <p class="tagline">Draw the pattern you want on the wafer. Simulate shows what a 193&nbsp;nm immersion scanner prints; Optimize reshapes the mask so the print matches.</p>
+    <p id="backend" class="backend">Connecting to the simulator…</p>
+  </header>
+
+  <main class="layout">
+    <aside class="controls" aria-label="Controls">
+      <section>
+        <h2>Pattern</h2>
+        <label class="field">Start from
+          <select id="preset">
+            <option value="lshape">L-shaped wire, 80 nm</option>
+            <option value="lines">Lines and spaces, 160 nm pitch</option>
+            <option value="contacts">Contact holes, 96 nm</option>
+            <option value="empty">Blank chrome</option>
+          </select>
+        </label>
+        <label class="field">Grid
+          <select id="grid">
+            <option value="256" selected>256 × 256 px (2.0 µm)</option>
+            <option value="512">512 × 512 px (4.1 µm)</option>
+          </select>
+        </label>
+        <fieldset class="tools">
+          <legend>Dragging on the mask adds</legend>
+          <label><input type="radio" name="tool" value="draw" checked> glass</label>
+          <label><input type="radio" name="tool" value="erase"> chrome</label>
+        </fieldset>
+        <label class="field">Upload a PNG or JPEG
+          <input type="file" id="upload" accept="image/png,image/jpeg">
+        </label>
+      </section>
+
+      <section>
+        <h2>Optics</h2>
+        <label class="slider">Numerical aperture <output id="na-out">1.35</output>
+          <input type="range" id="na" min="0.5" max="1.35" step="0.01" value="1.35">
+        </label>
+        <label class="slider">Source size σ <output id="sigma-out">0.50</output>
+          <input type="range" id="sigma" min="0" max="1" step="0.05" value="0.5">
+        </label>
+        <label class="slider">Inner σ (annular source) <output id="sigma_in-out">0.00</output>
+          <input type="range" id="sigma_in" min="0" max="0.95" step="0.05" value="0">
+        </label>
+        <label class="slider">Resist threshold <output id="threshold-out">0.30</output>
+          <input type="range" id="threshold" min="0.1" max="0.8" step="0.01" value="0.3">
+        </label>
+        <p class="note">Wavelength 193 nm, pixel 8 nm.</p>
+      </section>
+
+      <section class="actions">
+        <button id="simulate" class="primary" type="button">Simulate</button>
+        <label class="field inline">Optimizer iterations
+          <input type="number" id="iters" min="10" max="500" step="10" value="80">
+        </label>
+        <button id="optimize" type="button">Optimize mask</button>
+        <button id="predict" type="button">Predict mask with U-Net</button>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <section class="plates" aria-label="Results">
+      <figure class="plate reticle">
+        <figcaption>Mask <span>chrome blocks light, glass lets it through</span></figcaption>
+        <div class="frame">
+          <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+          <canvas id="mask" width="512" height="512" aria-label="Editable mask. Drag to add glass or chrome."></canvas>
+        </div>
+      </figure>
+
+      <figure class="plate">
+        <figcaption>Aerial image <span>light intensity on the wafer</span></figcaption>
+        <div class="heat">
+          <div class="canvas-wrap">
+            <canvas id="aerial" width="512" height="512" data-state="empty" aria-label="Aerial image heatmap"></canvas>
+            <div id="tooltip" class="tooltip" hidden></div>
+            <p class="empty-hint" id="aerial-hint">Press Simulate to see where light lands.</p>
+          </div>
+          <div class="colorbar" aria-hidden="true">
+            <span id="cb-max">1.0</span>
+            <div id="colorbar" class="bar"></div>
+            <span>0</span>
+          </div>
+        </div>
+        <ul class="legend"><li><i class="swatch line target"></i>where intensity crosses the threshold</li></ul>
+      </figure>
+
+      <figure class="plate">
+        <figcaption>Printed vs target</figcaption>
+        <canvas id="printed" width="512" height="512" aria-label="Printed pattern compared with the target"></canvas>
+        <ul class="legend">
+          <li><i class="swatch fill printed"></i>printed</li>
+          <li><i class="swatch line target"></i>target edge</li>
+        </ul>
+        <p id="metrics" class="metrics"></p>
+      </figure>
+
+      <figure class="plate">
+        <figcaption>Corrected mask <span id="opt-kind">from the optimizer or U-Net</span></figcaption>
+        <canvas id="optimized" width="512" height="512" aria-label="Corrected mask with its printed edge"></canvas>
+        <ul class="legend">
+          <li><i class="swatch line printed"></i>printed edge</li>
+          <li><i class="swatch line target"></i>target edge</li>
+        </ul>
+        <p id="opt-metrics" class="metrics">Press Optimize mask or Predict mask with U-Net to see a corrected mask here.</p>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
