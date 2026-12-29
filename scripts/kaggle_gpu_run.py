@@ -66,11 +66,17 @@ def main() -> int:
     args = ap.parse_args()
     kernel_id = f"{args.user}/{SLUG}"
 
-    # 1. Pack the committed code (uncommitted edits are NOT included).
-    archive = subprocess.run(["git", "archive", "--format=tar.gz", "HEAD", "--", ".", ":!models"],
+    # 1. Pack the code: HEAD plus uncommitted edits to tracked files ("git stash create"
+    #    makes a commit of the working tree without touching it). New untracked files
+    #    are NOT included: git add them first.
+    stash = subprocess.run(["git", "stash", "create"], cwd=ROOT, capture_output=True,
+                           text=True, check=True).stdout.strip()
+    ref = stash or "HEAD"
+    archive = subprocess.run(["git", "archive", "--format=tar.gz", ref, "--", ".", ":!models"],
                              cwd=ROOT, capture_output=True, check=True).stdout
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                           capture_output=True, text=True, check=True).stdout.strip()
+    head += " + uncommitted edits" if stash else ""
 
     # 2. Write the kernel folder.
     folder = os.path.join(ROOT, "build", "kaggle")
