@@ -18,7 +18,7 @@ LithoOpt is a learning project: a chip-lithography simulator that grows from a p
 | 2 | Tests | Done | 2026-12-29: 2a 32 passed; 2b coverage 96.5%; 2c 1.9 s; 2d all 3 bugs caught (`scripts/check_step2_breakit.py`), code restored |
 | 3 | CUDA / cuFFT version | Code ready; check not run | 2026-12-29: no NVIDIA GPU on this Mac. `aerial.cu` and `binding.cpp` pass clang syntax checks (`-Wall -Wextra`, 0 warnings); a NumPy replay of the kernels' math and the CuPy code run with NumPy standing in both match the golden files to 2.5e-7; backends report "unavailable" cleanly. Run `bash scripts/run_gpu_checks.sh` on Kaggle/Colab |
 | 4 | Tiling + multi-GPU | Partly done | 2026-12-29 (NumPy, CPU): 4a PASS max 1.31e-2, RMS 1.23e-3, 0.032% printed pixels differ; 4b PASS halo-0 max 0.89, RMS falls every step. 4c–4e not run (need NVIDIA GPUs) |
-| 5 | Mask optimizer + U-Net | In progress | |
+| 5 | Mask optimizer + U-Net | Done | 2026-12-29 (Apple M5, MPS): 5a 32 passed; 5b worst rel. error 5.5e-8; 5c ILT median XOR 148 vs 478 (0.31×); 5d U-Net 154 vs 478 (0.32×); 5e U-Net + 20 iters 146 vs ILT 148 (0.98×); 5f U-Net 6.7 ms vs ILT 1.21 s (180×). Dataset 2000 pairs; U-Net 1.94 M params, val pixel acc 99.79% |
 | 6 | Web UI | Done | 2026-12-29: 6a 3/3 golden masks match (≤1e-6); 6b simulate 512² in 0.14 s, optimize XOR 76 → 24; 6c 6 bad-input tests pass |
 
 ## The physics in one picture

@@ -82,7 +82,7 @@ def main() -> None:
             loss = loss_fn(model(xb), yb)
             loss.backward()
             opt.step()
-            running += float(loss) * len(idx)
+            running += loss.item() * len(idx)
         sched.step()
         val_loss, val_acc = evaluate(model, loss_fn, x[va], y[va])
         mark = ""
