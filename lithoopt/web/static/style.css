@@ -65,6 +65,8 @@ body { margin: 0; background: var(--page); color: var(--ink); }
   max-width: 1440px;
 }
 
+.credit { margin: 0; padding: 0 24px 24px; font-size: 13px; color: var(--ink-2); }
+
 .controls section + section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
 .controls h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }

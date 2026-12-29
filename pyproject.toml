@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "lithoopt"
 version = "0.1.0"
 description = "Learning project: a chip lithography simulator"
+authors = [{ name = "Brijesh Rana" }]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
 
