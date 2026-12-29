@@ -102,6 +102,7 @@ struct AerialSimulator::Impl {
   double2* h_shifts = nullptr;
   int shift_capacity = 0;
   size_t bytes = 0;
+  bool closed = false;
   std::mutex mu;
 
   template <typename T>
@@ -120,6 +121,8 @@ struct AerialSimulator::Impl {
     cudaFreeHost(h_in); cudaFreeHost(h_out); cudaFreeHost(h_shifts);
     d_mask = d_image = nullptr; d_spectrum = d_fields = nullptr; d_shifts = nullptr;
     h_in = h_out = nullptr; h_shifts = nullptr;
+    shift_capacity = 0;
+    bytes = 0;
     if (stream) cudaStreamDestroy(stream);
     stream = nullptr;
   }
@@ -171,11 +174,20 @@ AerialSimulator::AerialSimulator(int ny, int nx, int batch, int device) : impl_(
 
 AerialSimulator::~AerialSimulator() { impl_->release(); }
 
+void AerialSimulator::close() {
+  std::lock_guard<std::mutex> lock(impl_->mu);  // waits for a run() in another thread
+  impl_->release();
+  impl_->closed = true;
+}
+
+bool AerialSimulator::closed() const { return impl_->closed; }
+
 void AerialSimulator::run(const float* mask, const double* source, int num_points, double dx,
                           double cutoff, float* out) {
   if (num_points < 1) throw std::invalid_argument("need at least one source point");
   Impl& s = *impl_;
   std::lock_guard<std::mutex> lock(s.mu);
+  if (s.closed) throw std::runtime_error("this simulator was closed; make a new one");
   CUDA_CHECK(cudaSetDevice(s.device));
   s.ensure_shift_capacity(num_points);
 

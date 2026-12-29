@@ -67,8 +67,16 @@ def _cached_simulator(shape, num_points, device):
 
 
 def clear_cache() -> None:
-    """Free all cached simulators (their GPU memory and cuFFT plans)."""
+    """Free all cached simulators (their GPU memory and cuFFT plans) right away.
+
+    close() frees the memory even if something still refers to a simulator object:
+    a tool like compute-sanitizer keeps Python stack frames (and so their local
+    variables) alive, and then dropping our reference alone would free nothing.
+    Do not call this while other threads are simulating through aerial_image().
+    """
     with _lock:
+        for sim in _cache.values():
+            sim.close()
         _cache.clear()
 
 

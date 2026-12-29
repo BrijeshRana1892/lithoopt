@@ -79,7 +79,10 @@ def main() -> int:
 
     if a.backend == "cuda":
         from lithoopt.gpu import cuda_backend
+        before, cached = cuda_backend.mem_used(), len(cuda_backend._cache)
         cuda_backend.clear_cache()  # free GPU memory so compute-sanitizer sees no leaks
+        freed = (before - cuda_backend.mem_used()) / 2**20
+        print(f"freed {cached} cached simulator(s): {freed:.1f} MB of GPU memory released")
     return 0 if ok else 1
 
 

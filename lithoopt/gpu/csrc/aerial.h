@@ -24,6 +24,13 @@ class AerialSimulator {
   void run(const float* mask, const double* source, int num_points, double dx,
            double cutoff, float* out);
 
+  // Frees the GPU buffers, pinned host buffers, cuFFT plans and stream right now,
+  // like closing a file. Later run() calls throw. Safe to call more than once.
+  // Python frees an object only when nothing refers to it any more; close() does not
+  // wait for that (e.g. a profiler holding Python stack frames keeps objects alive).
+  void close();
+  bool closed() const;
+
   int ny() const;
   int nx() const;
   int batch() const;

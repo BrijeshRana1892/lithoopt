@@ -40,6 +40,9 @@ PYBIND11_MODULE(_lithoopt_cuda, m) {
       .def(py::init<int, int, int, int>(), py::arg("ny"), py::arg("nx"), py::arg("batch") = 16,
            py::arg("device") = 0)
       .def("run", &run, py::arg("mask"), py::arg("dx"), py::arg("cutoff"), py::arg("source"))
+      .def("close", &AerialSimulator::close, py::call_guard<py::gil_scoped_release>(),
+           "Free this simulator's GPU memory now; later run() calls raise.")
+      .def_property_readonly("closed", &AerialSimulator::closed)
       .def_property_readonly("shape", [](const AerialSimulator& s) { return py::make_tuple(s.ny(), s.nx()); })
       .def_property_readonly("batch", &AerialSimulator::batch)
       .def_property_readonly("device", &AerialSimulator::device)
