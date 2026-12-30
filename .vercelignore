@@ -12,3 +12,5 @@ models/
 tests/
 bench/
 node_modules/
+# Docs are not needed by the running app.
+*.md
