@@ -39,6 +39,7 @@ let lastSim = null;
 let lastCorrected = null;
 let busy = false;
 let unetAvailable = false;
+let optimizerAvailable = true;
 // --- colors -----------------------------------------------------------------------
 const RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -226,7 +227,7 @@ function setStatus(text, isError = false) {
 function setBusy(on) {
     busy = on;
     ui.simulate.disabled = on;
-    ui.optimize.disabled = on;
+    ui.optimize.disabled = on || !optimizerAvailable;
     ui.predict.disabled = on || !unetAvailable;
 }
 function fail(e) {
@@ -415,8 +416,14 @@ async function init() {
         const info = await api("/api/info");
         unetAvailable = info.unet;
         ui.backend.textContent = `Simulator: ${info.backend}${info.device ? ` on ${info.device}` : ""}`;
-        if (!unetAvailable)
+        optimizerAvailable = info.optimizer;
+        if (!optimizerAvailable) {
+            $("no-torch").hidden = false;
+            ui.optimize.title = ui.predict.title = "Needs PyTorch: run LithoOpt on your own computer";
+        }
+        else if (!unetAvailable) {
             ui.predict.title = "No trained U-Net yet. Train one with: python -m lithoopt.opt.train";
+        }
     }
     catch {
         ui.backend.textContent = "Simulator not reachable. Start it with: python -m lithoopt.web";

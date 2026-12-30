@@ -8,12 +8,13 @@ version = "0.1.0"
 description = "Learning project: a chip lithography simulator"
 authors = [{ name = "Brijesh Rana" }]
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
+# The web app's runtime needs are core dependencies so a host such as Vercel installs them.
+dependencies = ["numpy>=1.26", "matplotlib>=3.8", "fastapi", "python-multipart", "pillow"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "playwright"]
 opt = ["torch>=2.2"]
-web = ["fastapi", "uvicorn[standard]", "httpx", "python-multipart"]
+web = ["uvicorn[standard]", "httpx"]
 
 [tool.setuptools.packages.find]
 include = ["lithoopt*"]
@@ -25,3 +26,7 @@ include = ["lithoopt*"]
 testpaths = ["tests"]
 addopts = "-m 'not e2e' --import-mode=importlib"
 markers = ["e2e: browser end-to-end tests (run with: pytest -m e2e)"]
+
+# Vercel: serve the FastAPI app (NumPy simulator only; PyTorch is too big to include).
+[tool.vercel]
+entrypoint = "lithoopt.web.app:app"

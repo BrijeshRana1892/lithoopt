@@ -125,3 +125,14 @@ def test_unknown_job_and_missing_unet(monkeypatch):
     monkeypatch.setattr(webapp, "UNET_PATH", "does/not/exist.pt")
     r = client.post("/api/predict", json={"target": payload(wire(64))})
     assert r.status_code == 503 and "python -m lithoopt.opt.train" in r.json()["detail"]
+
+
+def test_without_torch_optimizer_and_unet_report_clearly(monkeypatch):
+    # A hosted copy (e.g. on Vercel) runs the NumPy simulator without PyTorch.
+    monkeypatch.setattr(webapp, "HAS_TORCH", False)
+    info = client.get("/api/info").json()
+    assert info["optimizer"] is False and info["unet"] is False
+    for path in ("/api/optimize", "/api/predict"):
+        r = client.post(path, json={"target": payload(wire(64))})
+        assert r.status_code == 503 and "PyTorch" in r.json()["detail"]
+    assert client.post("/api/simulate", json={"mask": payload(wire(64))}).status_code == 200

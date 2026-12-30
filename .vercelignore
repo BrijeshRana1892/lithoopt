@@ -1,0 +1,14 @@
+# Keep the upload small: only the package and its static files are needed.
+.venv/
+.git/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.coverage
+data/
+out/
+build/
+models/
+tests/
+bench/
+node_modules/

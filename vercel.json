@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "lithoopt/web/app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,bench/**,scripts/**,models/**,data/**,out/**,build/**,lithoopt/gpu/csrc/**}"
+    }
+  }
+}

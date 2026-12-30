@@ -39,9 +39,15 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 UNET_PATH = os.environ.get("LITHOOPT_UNET", os.path.join("models", "unet.pt"))
 UNET_TRAINED_FOR = {"na": 1.35, "sigma": 0.5, "sigma_in": 0.0, "dx": 8.0}
 
+AVAILABLE = available_backends()
 BACKEND = os.environ.get("LITHOOPT_BACKEND") or next(
-    b for b in ("cuda", "torch", "numpy") if b in available_backends())
+    b for b in ("cuda", "torch", "numpy") if b in AVAILABLE)
 aerial_image = get_aerial_image(BACKEND)
+# The optimizer and the U-Net need PyTorch. A hosted copy (e.g. on Vercel) may run
+# without it, because PyTorch is too big for a small serverless function.
+HAS_TORCH = "torch" in AVAILABLE
+NO_TORCH = ("{} needs PyTorch, which is not installed on this server. "
+            "Run LithoOpt on your own computer (pip install torch) to use it.")
 
 # One GPU, several threads (requests + optimize job): take turns. The optimize job holds
 # the lock one iteration at a time, so /api/simulate never waits long.
@@ -192,7 +198,8 @@ def mask_result(mask: np.ndarray, target: np.ndarray, optics: OpticsIn) -> dict:
 
 @app.get("/api/info")
 def info():
-    return {"backend": BACKEND, "device": torch_device(), "unet": os.path.exists(UNET_PATH),
+    return {"backend": BACKEND, "device": torch_device(), "optimizer": HAS_TORCH,
+            "unet": HAS_TORCH and os.path.exists(UNET_PATH),
             "unet_trained_for": UNET_TRAINED_FOR, "max_px": MAX_PX, "wavelength": WAVELENGTH,
             "defaults": OpticsIn().model_dump()}
 
@@ -253,8 +260,8 @@ def run_job(job_id: str, target: np.ndarray, req: OptimizeIn) -> None:
 
 @app.post("/api/optimize")
 def start_optimize(req: OptimizeIn):
-    if BACKEND == "numpy" and "torch" not in available_backends():
-        raise HTTPException(503, "Optimizing needs PyTorch. Install it with: pip install torch")
+    if not HAS_TORCH:
+        raise HTTPException(503, NO_TORCH.format("Optimizing"))
     if req.start == "unet" and get_unet() is None:
         raise HTTPException(503, f"No trained U-Net at {UNET_PATH}. Train one with: python -m lithoopt.opt.train")
     target = req.target.array()
@@ -279,6 +286,8 @@ def job_status(job_id: str):
 
 @app.post("/api/predict")
 def predict_mask(req: PredictIn):
+    if not HAS_TORCH:
+        raise HTTPException(503, NO_TORCH.format("The U-Net"))
     if get_unet() is None:
         raise HTTPException(503, f"No trained U-Net at {UNET_PATH}. Train one with: python -m lithoopt.opt.train")
     target = req.target.array()

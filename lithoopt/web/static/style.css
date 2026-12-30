@@ -84,6 +84,7 @@ body { margin: 0; background: var(--page); color: var(--ink); }
 .slider input { grid-column: 1 / -1; accent-color: var(--chrome); }
 .slider output { font-weight: 600; }
 .note { margin: 0; font-size: 13px; color: var(--ink-2); }
+#no-torch { margin-top: 10px; }
 
 .actions { display: flex; flex-direction: column; gap: 10px; }
 button {

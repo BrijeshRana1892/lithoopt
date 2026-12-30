@@ -4,7 +4,7 @@
 type Mask = { w: number; h: number; data: Uint8Array };
 type Rgb = [number, number, number];
 interface OpticsIn { na: number; sigma: number; sigma_in: number; threshold: number; dx: number }
-interface Info { backend: string; device: string | null; unet: boolean; max_px: number }
+interface Info { backend: string; device: string | null; optimizer: boolean; unet: boolean; max_px: number }
 interface SimResult {
   width: number; height: number; aerial: string; printed: string;
   contrast: number; max: number; backend: string; seconds: number; xor?: number;
@@ -59,6 +59,7 @@ let lastSim: { printed: Uint8Array; target: Mask; threshold: number } | null = n
 let lastCorrected: { mask: Uint8Array; printed: Uint8Array; target: Mask } | null = null;
 let busy = false;
 let unetAvailable = false;
+let optimizerAvailable = true;
 
 // --- colors -----------------------------------------------------------------------
 
@@ -248,7 +249,7 @@ function setStatus(text: string, isError = false): void {
 function setBusy(on: boolean): void {
   busy = on;
   ui.simulate.disabled = on;
-  ui.optimize.disabled = on;
+  ui.optimize.disabled = on || !optimizerAvailable;
   ui.predict.disabled = on || !unetAvailable;
 }
 
@@ -420,7 +421,13 @@ async function init(): Promise<void> {
     const info = await api<Info>("/api/info");
     unetAvailable = info.unet;
     ui.backend.textContent = `Simulator: ${info.backend}${info.device ? ` on ${info.device}` : ""}`;
-    if (!unetAvailable) ui.predict.title = "No trained U-Net yet. Train one with: python -m lithoopt.opt.train";
+    optimizerAvailable = info.optimizer;
+    if (!optimizerAvailable) {
+      $<HTMLParagraphElement>("no-torch").hidden = false;
+      ui.optimize.title = ui.predict.title = "Needs PyTorch: run LithoOpt on your own computer";
+    } else if (!unetAvailable) {
+      ui.predict.title = "No trained U-Net yet. Train one with: python -m lithoopt.opt.train";
+    }
   } catch {
     ui.backend.textContent = "Simulator not reachable. Start it with: python -m lithoopt.web";
   }
