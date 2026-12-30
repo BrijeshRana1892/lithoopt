@@ -15,6 +15,10 @@ corrects the mask so the print matches the target:
 
 The plan and each step's pass/fail check are in [SPEC.md](SPEC.md).
 
+**Live demo:** https://lithoopt.vercel.app (simulator only: the optimizer and U-Net
+need PyTorch, which is too big for the hosted version, so run them locally).
+Redeploy with `npx vercel deploy --prod --yes --project lithoopt`.
+
 ## Quick start
 
 ```bash
