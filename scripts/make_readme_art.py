@@ -1,6 +1,7 @@
 """Make the README images. Every picture is real LithoOpt output.
 
     python scripts/make_readme_art.py        # writes docs/readme/hero.png and opc.png
+    python scripts/make_readme_art.py --text "Any words" --out banner.png   # banner only
 
 hero.png: the word "LithoOpt" drawn as a mask (8 nm pixels), imaged by the step 1
 NumPy simulator at the default optics. The glow is the aerial image (light
@@ -11,6 +12,7 @@ opc.png: the word "Litho" with ~50 nm strokes, near the resolution limit, printe
 before and after mask correction by the step 5 ILT optimizer.
 """
 
+import argparse
 import os
 
 import matplotlib
@@ -64,8 +66,8 @@ def reticle_marks(ax, shape, color="#8d8676"):
         ax.plot([x, x], [y - arm, y + arm], color=color, lw=0.8)
 
 
-def hero():
-    mask = word_mask("LithoOpt", size=104, pad=44)
+def hero(text="LithoOpt", path=os.path.join(OUT, "hero.png")):
+    mask = word_mask(text, size=104, pad=44)
     image = aerial_image(mask, DX)  # step 1 NumPy simulator: the ground truth
     h, w = mask.shape
     bar = 0.14  # data bar height, as a fraction of the figure
@@ -89,9 +91,9 @@ def hero():
     x1 = 0.97
     bx.plot([x1 - frac, x1], [0.42, 0.42], color=BAR_TEXT, lw=1.6, solid_capstyle="butt")
     bx.text(x1 - frac / 2, 0.72, f"{scale_nm} nm", color=BAR_TEXT, fontsize=6, ha="center", va="center")
-    fig.savefig(os.path.join(OUT, "hero.png"), facecolor=BAR)
+    fig.savefig(path, facecolor=BAR)
     plt.close(fig)
-    print(f"hero: {w} x {h} px mask = {w * DX / 1000:.2f} x {h * DX / 1000:.2f} µm")
+    print(f"{path}: {w} x {h} px mask = {w * DX / 1000:.2f} x {h * DX / 1000:.2f} µm")
 
 
 def opc():
@@ -139,6 +141,13 @@ def opc():
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    hero()
-    opc()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--text", help="render only a banner of this text")
+    ap.add_argument("--out", default="banner.png", help="where to save that banner")
+    args = ap.parse_args()
+    if args.text:
+        hero(args.text, args.out)
+    else:
+        os.makedirs(OUT, exist_ok=True)
+        hero()
+        opc()
